@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROproperty • Калькулятор ГАБ</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 16px;max-width:990px;background:#f0f3ee;color:#123c34;font:15px/1.45 system-ui,sans-serif}header{font-size:24px;letter-spacing:-1px}header b,output{color:#00775b}small,footer{display:block;font-size:13px;color:#536961;letter-spacing:0}h1{font:normal clamp(29px,5vw,45px)/1.08 Georgia;margin:30px 0 22px}main{display:grid;gap:16px;grid-template-columns:1fr 1.12fr}section,article{padding:clamp(17px,3vw,30px);border-radius:22px;background:white;min-width:0}article{background:#103e35;color:white;overflow-wrap:anywhere}label{display:block;margin-bottom:20px}input,button,a,textarea{width:100%;font:inherit;border-radius:12px;padding:12px;border:1px solid #cedbd5;color:inherit;background:transparent}input{margin-top:7px;font-size:19px;font-weight:600}input[type=range]{padding:0;accent-color:#008264}output{float:right;font-weight:bold}div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}section div{background:#edf6ef;padding:14px;border-radius:12px;margin-bottom:23px}strong{display:block;font-size:21px}h2{font-size:clamp(25px,4vw,34px);margin:4px 0 10px;letter-spacing:-1px}article div{border-bottom:1px solid #ffffff30;padding:13px 0}svg{width:100%;display:block}em{color:#bef89d;font-style:normal}button,a{display:block;cursor:pointer;text-align:center;text-decoration:none;font-weight:600;margin-top:12px}button{background:#bef89d;color:#103e35;border:none}button:hover,a:hover{opacity:.8}footer{margin:18px 0}p{margin-bottom:0}[hidden]{display:none} @media(max-width:740px){main{grid-template-columns:1fr}}
+</style>
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="window.Telegram?.WebApp?.ready()"></script>
+<header><b>PRO</b>property<small>Недвижимость • Деньги • Инвестиции</small></header>
+<h1>Инвестиционный калькулятор ГАБ</h1>
+<main><section>
+<label>Стоимость покупки, ₽<input inputmode="numeric" value="38 000 000"></label>
+<label>Месячная аренда, ₽<input inputmode="numeric" value="500 000"></label>
+<div><span>Доходность<strong id="rate"></strong></span><span>Окупаемость<strong id="term"></strong></span></div>
+<label>Доходность при продаже <output></output><input type="range" min="1" max="30" step=".1" value="12.5"></label>
+<label>Ежегодная индексация <output></output><input type="range" min="0" max="25" step=".1" value="8"></label>
+<label>Горизонт инвестирования <output></output><input type="range" min="1" max="10" value="7"></label>
+<button id="reset">Вернуть пример</button></section>
+<article><span id="error" role="alert"></span><aside id="result">
+Прогнозная стоимость при продаже<h2 id="sale"></h2>
+<svg viewBox="0 0 340 116" role="img" aria-label="Стоимость от покупки до продажи по годам" id="chart"></svg>
+<div>Прирост стоимости <b id="gain"></b></div>
+<div>Полученная аренда <b id="rent"></b></div>
+<p>Совокупный инвестиционный доход</p><em><h2 id="total"></h2></em>
+Доходность за весь период <b id="roi"></b>
+<button id="copy">Скопировать расчёт</button><textarea hidden readonly id="manual" aria-label="Расчёт для копирования"></textarea>
+<a id="share" target="_blank" rel="noopener">Поделиться в Telegram ↗</a>
+</aside></article></main>
+<footer>Первый год аренда остаётся исходной. В конце каждого года она индексируется. Цена продажи равна годовой аренде следующего года, делённой на ставку доходности при продаже. Окупаемость рассчитана без индексации. Модель предполагает непрерывную аренду и не учитывает налоги, эксплуатационные расходы и расходы на сделку.</footer>
+<nav></nav>
+<script>
+const channel='',consultation='';
+const $=id=>document.getElementById(id), fields=[...document.querySelectorAll('input')];
+const fmt=(n,d=0)=>n.toLocaleString('ru-RU',{maximumFractionDigits:d}),rub=n=>fmt(n)+' ₽';
+function calculate(price,monthly,exit,index,years){
+ let annual=monthly*12,rent=0,values=[price];
+ for(let year=1;year<=years;year++){
+  rent+=annual;
+  annual*=1+index/100;
+  values.push(annual*100/exit);
+ }
+ const sale=values[years],gain=sale-price,total=gain+rent;
+ return {sale,gain,rent,total,roi:100*total/price,values};
+}
+let summary;
+function render(){
+ const [p,m,e,i,y]=fields.map(f=>Number(f.value.replace(/\s/g,'')));
+ document.querySelectorAll('output').forEach((o,k)=>o.textContent=fmt([e,i,y][k],1)+(k===2?' г.':'%'));
+ const bad=fields.slice(0,2).some(f=>!/^\d{1,12}$/.test(f.value.replace(/\s/g,'')))||!p;
+ $('manual').hidden=true;
+ $('copy').textContent='Скопировать расчёт';
+ $('result').hidden=bad;
+ $('error').textContent=bad?'Введите суммы целыми числами до 12 цифр. Цена покупки должна быть больше нуля.':'';
+ $('rate').textContent=bad?'—':fmt(1200*m/p,2)+'%';
+ $('term').textContent=bad||!m?'—':fmt(p/(12*m),1)+' г.';
+ if(bad)return;
+ const {sale,gain,rent,total,roi,values}=calculate(p,m,e,i,y);
+ for(const [key,n] of Object.entries({sale,gain,rent,total}))$(key).textContent=rub(n);
+ $('roi').textContent=fmt(roi,1)+'%';
+ const min=Math.min(...values),span=Math.max(...values)-min;
+ const pts=values.map((v,k)=>[12+316*k/y,span?85-72*(v-min)/span:48]);
+ $('chart').innerHTML='<polyline fill="none" stroke="#bef89d" stroke-width="3" points="'+pts.join(' ')+'"/>'+pts.map(([x,z],k)=>'<circle fill="#bef89d" r="4" cx="'+x+'" cy="'+z+'"><title>'+rub(values[k])+'</title></circle><text x="'+x+'" y="108" text-anchor="middle" fill="white" font-size="11">'+k+'</text>').join('');
+ summary=['PROproperty • ГАБ на '+y+' г.','Покупка '+rub(p)+' · аренда '+rub(m)+'/мес.','Доходность '+$('rate').textContent+' · окупаемость '+$('term').textContent,'Индексация '+fmt(i,1)+'% · ставка продажи '+fmt(e,1)+'%','Продажа '+rub(sale),'Прирост '+rub(gain),'Аренда за период '+rub(rent),'Доход '+rub(total)+' ('+$('roi').textContent+')','Без налогов, расходов и простоя.'].join('\n');
+ const url=location.protocol==='https:'?location.origin+location.pathname:channel;
+ $('share').href='https://t.me/share/url?'+new URLSearchParams({url,text:summary});
+}
+fields.forEach(f=>{f.oninput=render;f.onblur=()=>{const s=f.value.replace(/\s/g,'');if(f.type==='text'&&/^\d{1,12}$/.test(s))f.value=fmt(+s)}});
+$('reset').onclick=()=>{fields.forEach(f=>f.value=f.defaultValue);render()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary);$('copy').textContent='Скопировано ✓'}catch{const box=$('manual');box.hidden=false;box.value=summary;box.select()}};
+$('share').onclick=event=>{const tg=window.Telegram?.WebApp;if(tg?.initData&&tg.isVersionAtLeast('6.1')){event.preventDefault();tg.openTelegramLink($('share').href)}};
+for(const [href,label] of [[channel,'Подписаться на PROproperty'],[consultation,'Получить консультацию']]){
+ if(href){const a=document.createElement('a');a.href=href;a.textContent=label;document.querySelector('nav').append(a)}
+}
+render();
+</script></html>
