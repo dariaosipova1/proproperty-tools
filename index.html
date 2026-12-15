@@ -11,43 +11,43 @@
 <label>Стоимость покупки, ₽<input inputmode="numeric" value="38 000 000"></label>
 <label>Месячная аренда, ₽<input inputmode="numeric" value="500 000"></label>
 <div><span>Доходность<strong id="rate"></strong></span><span>Окупаемость<strong id="term"></strong></span></div>
-<label>Прибыль от продажи за год <output></output><input type="range" min="0" max="100" step=".1" value="12.5"></label>
-<label>Ежегодная индексация <output></output><input type="range" min="0" max="25" step=".1" value="8"></label>
-<label>Срок, лет <output></output><input type="range" min="1" max="10" value="7"></label>
+<label>Целевая доходность с арендой, годовых <output></output><input type="range" min="0" max="100" step="1" value="30"></label>
+<label>Ежегодная индексация <output></output><input type="range" min="0" max="25" step="1" value="8"></label>
+<label>Срок владения <output></output><input type="range" min="1" max="10" value="7"></label>
 <label>Точный срок в днях (необязательно)<input id="days" type="number" min="1" max="3650" placeholder="Например, 1294"></label><button id="reset">Вернуть пример</button></section>
 <article><span id="error" role="alert"></span><aside id="result">
 Целевая цена продажи без комиссии<h2 id="sale"></h2>
-<svg viewBox="0 0 340 116" role="img" aria-label="Стоимость от покупки до продажи по годам" id="chart"></svg>
-<div>Цена с надбавкой 3% на комиссию <b id="gross"></b></div><div>Прирост стоимости <b id="gain"></b></div>
+<small style="color:#b8ccec" id="note"></small><svg viewBox="0 0 340 116" role="img" aria-label="Необходимая цена продажи по годам" id="chart"></svg>
+<div>Цена с надбавкой 3% на комиссию <b id="gross"></b></div><div>Изменение стоимости <b id="gain"></b></div>
 <div>Полученная аренда <b id="rent"></b></div>
 <p>Совокупный инвестиционный доход</p><em><h2 id="total"></h2></em>
 Доходность за весь период <b id="roi"></b>
 <div>Средняя годовая с арендой <b id="avg"></b></div><button id="copy">Скопировать расчёт</button><textarea hidden readonly id="manual" aria-label="Расчёт для копирования"></textarea>
 <a id="share" target="_blank" rel="noopener">Поделиться в Telegram ↗</a>
 </aside></article></main>
-<footer>Цена продажи — стоимость покупки плюс простая прибыль за срок владения. Годовая ставка применяется к цене покупки без капитализации. Надбавка 3% показана отдельно. Аренда индексируется раз в год. При вводе дней, как в таблице, год равен 365 дням, месяц аренды — 30 дням. Окупаемость рассчитана без индексации. Налоги, простой и прочие расходы не учитываются.</footer>
+<footer>Цена продажи — стоимость покупки плюс целевой доход за весь срок минус полученная аренда. Годовая ставка применяется к цене покупки без капитализации. Надбавка 3% показана отдельно. Аренда индексируется раз в год. При вводе дней, как в таблице, год равен 365 дням, месяц аренды — 30 дням. Окупаемость рассчитана без индексации. Налоги, простой и прочие расходы не учитываются.</footer>
 <nav></nav>
 <script>
 const channel='',consultation='';
 const $=id=>document.getElementById(id), fields=[...document.querySelectorAll('input')];
-const fmt=(n,d=0)=>n.toLocaleString('ru-RU',{maximumFractionDigits:d}),rub=n=>fmt(n,2)+' ₽';
+const fmt=(n,d=0)=>n.toLocaleString('ru-RU',{maximumFractionDigits:0}),rub=n=>fmt(n,2)+' ₽';
 function calculate(price,monthly,exit,index,years,days=0){
  const duration=days?days/365:years;
- const gain=price*duration*(exit/100),sale=price+gain;
+ const targetPerYear=price*exit/100;
  let rent=0,values=[price];
  for(let k=0;k<duration;k++){
   const end=Math.min(k+1,duration);
   rent+=monthly*(days?365/30:12)*(end-k)*(1+index/100)**k;
-  values.push(price+gain*end/duration);
+  values.push(Math.max(0,price+targetPerYear*end-rent));
  }
- const total=gain+rent;
+ const sale=values.at(-1),gain=sale-price,total=gain+rent;
  return {sale,gain,rent,total,roi:100*total/price,values};
 }
 let summary;
 function render(){
  const [p,m,e,i,years,days]=fields.map(f=>Number(f.value.replace(/\s/g,'')));
  const y=days?days/365:years;
- document.querySelectorAll('output').forEach((o,k)=>o.textContent=fmt([e,i,y][k],2)+(k===2?' г.':'%'));
+ document.querySelectorAll('output').forEach((o,k)=>o.textContent=k===2&&days?days+" дн.":fmt([e,i,y][k],2)+(k===2?' г.':'%'));
  const bad=!$("days").validity.valid||fields.slice(0,2).some(f=>!/^\d{1,12}$/.test(f.value.replace(/\s/g,'')))||!p;
  $('manual').hidden=true;
  $('copy').textContent='Скопировать расчёт';
@@ -60,10 +60,10 @@ function render(){
  $('gross').textContent=rub(sale*1.03);
  for(const [key,n] of Object.entries({sale,gain,rent,total}))$(key).textContent=rub(n);
  $('roi').textContent=fmt(roi,1)+'%';
- document.getElementById('avg').textContent=fmt(roi/y,2)+'%'; const min=Math.min(...values),span=Math.max(...values)-min;
+ document.getElementById('avg').textContent=fmt(roi/y,2)+'%'; $('note').textContent=sale===0?'Аренда уже покрывает покупку и целевой доход. Минимальная цена продажи принята равной нулю.':''; const min=Math.min(...values),span=Math.max(...values)-min;
  const pts=values.map((v,k)=>[12+316*Math.min(k,y)/y,span?85-72*(v-min)/span:48]);
- $('chart').innerHTML='<polyline fill="none" stroke="#b8ccec" stroke-width="3" points="'+pts.join(' ')+'"/>'+pts.map(([x,z],k)=>'<circle fill="#b8ccec" r="4" cx="'+x+'" cy="'+z+'"><title>'+rub(values[k])+'</title></circle><text x="'+x+'" y="108" text-anchor="middle" fill="white" font-size="11">'+fmt(Math.min(k,y),2)+'</text>').join('');
- summary=['PROproperty • ГАБ на '+(days?days+' дн.':years+' г.'),'Покупка '+rub(p)+' · аренда '+rub(m)+'/мес.','Доходность '+$('rate').textContent+' · окупаемость '+$('term').textContent,'Индексация '+fmt(i,1)+'% · цель от продажи, годовых '+fmt(e,1)+'%','Целевая цена '+rub(sale),'С надбавкой 3% '+rub(sale*1.03),'Прирост '+rub(gain),'Аренда за период '+rub(rent),'Доход '+rub(total)+' ('+$('roi').textContent+')','Средняя годовая с арендой '+document.getElementById('avg').textContent,'Без налогов, расходов и простоя.'].join('\n');
+ $('chart').innerHTML='<polyline fill="none" stroke="#b8ccec" stroke-width="3" points="'+pts.join(' ')+'"/>'+pts.map(([x,z],k)=>'<circle fill="#b8ccec" r="4" cx="'+x+'" cy="'+z+'"><title>'+rub(values[k])+'</title></circle><text x="'+x+'" y="108" text-anchor="middle" fill="white" font-size="11">'+(k>y?days+'д':k)+'</text>').join('');
+ summary=['PROproperty • ГАБ на '+(days?days+' дн.':years+' г.'),'Покупка '+rub(p)+' · аренда '+rub(m)+'/мес.','Доходность '+$('rate').textContent+' · окупаемость '+$('term').textContent,'Индексация '+fmt(i,1)+'% · цель с арендой, годовых '+fmt(e,1)+'%','Целевая цена '+rub(sale),'С надбавкой 3% '+rub(sale*1.03),'Изменение стоимости '+rub(gain),'Аренда за период '+rub(rent),'Доход '+rub(total)+' ('+$('roi').textContent+')','Средняя годовая с арендой '+document.getElementById('avg').textContent,'Без налогов, расходов и простоя.'].join('\n');
  const url=location.protocol==='https:'?location.origin+location.pathname:channel;
  $('share').href='https://t.me/share/url?'+new URLSearchParams({url,text:summary});
 }
