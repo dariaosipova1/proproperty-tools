@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PROproperty • Недвижимость или депозит</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px 16px;max-width:990px;background:#f2f5f9;color:#101e32;font:15px/1.45 system-ui,sans-serif}header{font-size:24px;letter-spacing:-1px}header b,output{color:#225399}small,footer{display:block;font-size:13px;color:#526581;letter-spacing:0}h1{font:700 clamp(26px,4vw,38px)/1.15 "Segoe UI",system-ui,sans-serif;letter-spacing:-.03em;margin:30px 0 22px}main{display:grid;gap:16px;grid-template-columns:1fr 1.12fr}section,article{padding:clamp(17px,3vw,30px);border-radius:22px;background:white;min-width:0}article{background:#101e32;color:white;overflow-wrap:anywhere}label{display:block;margin-bottom:20px}input,button,a,textarea{width:100%;font:inherit;border-radius:12px;padding:12px;border:1px solid #aebbd0;color:inherit;background:transparent}input{margin-top:7px;font-size:19px;font-weight:600}input[type=range]{padding:0;accent-color:#225399}output{float:right;font-weight:bold}div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}section div{background:#f2f5f9;padding:14px;border-radius:12px;margin-bottom:23px}strong{display:block;font-size:21px}h2{font-size:clamp(25px,4vw,34px);margin:4px 0 10px;letter-spacing:-1px}article div{border-bottom:1px solid #314d70;padding:13px 0}svg{width:100%;display:block}em{color:#b8ccec;font-style:normal}button,a{display:block;cursor:pointer;text-align:center;text-decoration:none;font-weight:600;margin-top:12px}button{background:#225399;color:white;border:none}button:hover,a:hover{opacity:.8}footer{margin:18px 0}p{margin-bottom:0}[hidden]{display:none} @media(max-width:740px){main{grid-template-columns:1fr}}
+nav{display:flex;flex-wrap:wrap;gap:12px}nav a{flex:1 1 250px;background:white;color:#225399;margin:0}nav a:last-child{background:#225399;color:white;border-color:#225399}#results{background:none;padding:0}#results div{background:none;margin:0;padding:8px 0;border-radius:0}#results #bars{padding:0}#results #years{padding:4px 0}#results #bars span,#results #years span{min-width:0}#results #bars,#results #years{flex-wrap:nowrap}.tools{display:grid;grid-template-columns:1fr 1.35fr;gap:4px;background:#dfe6ef;border-radius:14px;padding:4px;margin-top:18px}.tools a{display:grid;place-items:center;margin:0;padding:10px 4px;border:0;color:#263b58;font-size:14px}.tools a[aria-current]{background:#225399;color:white}</style>
+<script async src="https://telegram.org/js/telegram-web-app.js" onload="window.Telegram?.WebApp?.ready()"></script><header><b>PRO</b>property<small>Недвижимость • Деньги • Инвестиции</small></header><div class="tools" role="navigation" aria-label="Калькуляторы"><a href="index.html" >Калькулятор ГАБ</a><a href="deposit.html" aria-current="page">Недвижимость или депозит</a></div>
+<style>
+h1{margin-bottom:8px}p{margin:0 0 20px}h3{font-size:16px;margin:18px 0 10px}section h3{border-top:1px solid #dfe6ef;padding-top:14px;color:#225399}label{margin-bottom:12px}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#225399;margin:0 7px 0 0}input[type=range]{cursor:pointer;display:block;height:20px}article small{color:#b8ccec}article h2{font-size:clamp(21px,3vw,30px)}article div{padding:8px 0}article{align-self:start}aside{background:#263b58;border-radius:14px;padding:16px;margin:14px 0}aside h2{margin-bottom:0}table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}td,th{padding:7px 1px;border-bottom:1px solid #314d70}th:first-child,td:first-child{text-align:left}summary{cursor:pointer;padding:10px 0}strong{font-size:18px}#bars{display:flex;height:110px;gap:5px;align-items:end;padding:0;border:0}#bars span{display:flex;flex:1;gap:2px;align-items:end;height:100%;justify-content:center}i{width:36%;max-width:20px;border-radius:4px 4px 0 0;background:#b8ccec}i+i{background:white}#years{display:flex;gap:5px;font-size:12px;border:0}#years span{flex:1;text-align:center}#reset{background:#f2f5f9;color:#225399}output{font-weight:700}textarea{height:150px}#warn{color:#fff}a{color:#225399}
+#results{background:none;padding:0}#results div{background:none;margin:0;padding:8px 0;border-radius:0}#results #bars{padding:0}#results #years{padding:4px 0}#results #bars span,#results #years span{min-width:0}#results #bars,#results #years{flex-wrap:nowrap}</style>
+<h1>Недвижимость или депозит?</h1>
+<p>Сравните, сколько денег останется после продажи объекта и сколько накопится на вкладе за тот же срок.</p>
+<main><section>
+<label>Цена покупки и сумма вклада, ₽<input id="price" inputmode="numeric" value="35 000 000"></label>
+<label>Срок владения <output></output><input id="term" type="range" min="1" max="10" value="5"></label>
+<h3>Недвижимость</h3>
+<label>Аренда в месяц, ₽<input id="rent" inputmode="numeric" value="350 000"></label>
+<label>Индексация аренды в год <output></output><input id="index" type="range" min="0" max="25" value="8"></label>
+<label>Изменение цены в год <output></output><input id="growth" type="range" min="-20" max="30" value="5"></label>
+<label>Расходы от аренды <output></output><input id="cost" type="range" min="0" max="100" value="0"></label>
+<label>Комиссия при продаже <output></output><input id="fee" type="range" min="0" max="10" value="3"></label>
+<label><input type="checkbox" id="invest">Вкладывать аренду под ставку депозита в конце каждого года</label>
+<h3>Депозит</h3>
+<label>Ставка годовых <output></output><input id="rate" type="range" min="0" max="40" value="15"></label>
+<label><input type="checkbox" id="cap" checked>Ежегодная капитализация процентов</label>
+<button id="reset">Вернуть пример</button>
+</section><article>
+<p id="warn" role="alert" hidden>Введите цену покупки больше нуля и аренду от нуля целыми рублями до 12 цифр.</p>
+<aside id="container" style="background:transparent;padding:0;margin:0"><section id="results">
+<small id="period"></small><h2 id="winner" aria-live="polite"></h2>
+<div>Недвижимость <strong id="real"></strong></div>
+<div>Депозит <strong id="bank"></strong></div>
+<aside>Цена продажи для равенства с депозитом<h2 id="equal"></h2><small id="hint"></small><p style="margin:12px 0 0" id="threshold"></p></aside>
+<h3>Капитал к концу каждого года</h3>
+<small>■ Недвижимость　<span style="color:white">■ Депозит</span></small>
+<div id="bars" aria-hidden="true"></div><div id="years"></div>
+<details><summary>Сравнить по годам, ₽</summary><table style="overflow-wrap:anywhere"><thead><tr><th>Год</th><th>Объект с арендой</th><th>Вклад</th></tr></thead><tbody id="table"></tbody></table></details>
+<h3>Из чего сложился итог</h3>
+<div>Цена продажи <b id="sale"></b></div>
+<div>Комиссия <b id="commission"></b></div>
+<div>Аренда за вычетом расходов <b id="income"></b></div>
+<div>Проценты на аренду <b id="extra"></b></div>
+<div>Прибыль от недвижимости <b id="profit"></b></div>
+<div>Проценты по вкладу <b id="interest"></b></div>
+<button id="copy">Скопировать сравнение</button><textarea id="manual" hidden readonly></textarea>
+</section></aside></article></main>
+<footer>Все ставки в примере условные и постоянные. Цена объекта и аренда меняются ежегодно на заданный процент от предыдущего значения. Первая индексация аренды действует со второго года. В конце срока объект продаётся, комиссия удерживается из цены. В каждом столбце графика показан результат при выходе в конце соответствующего года. Снятые проценты и свободная аренда хранятся без дохода. При реинвестировании аренды на неё действует тот же режим капитализации, что и на вклад. Налоги, простой, расходы на покупку и инфляция отдельно не учитываются. Все суммы округлены до целых при отображении.</footer>
+<nav><a href="https://t.me/PROproperty_Osipova">Подписаться на PROproperty</a><a href="https://t.me/dariaosipova1">Получить консультацию</a></nav>
+<script>
+const $=id=>document.getElementById(id),money=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
+function compare(p,m,n,i,g,c,f,r,cap,invest){
+ let sale=p,annual=m*12*(1-c),income=0,extra=0,interest=0,rows=[];
+ for(let y=1;y<=n;y++){
+  interest+=(p+(cap?interest:0))*r;
+  if(invest)extra+=(income+(cap?extra:0))*r;
+  income+=annual;annual*=1+i;sale*=1+g;
+  const bank=p+interest,real=sale*(1-f)+income+extra;
+  rows.push({y,bank,real,sale,commission:sale*f,income,extra,interest,profit:real-p,equal:Math.max(0,(bank-income-extra)/(1-f))});
+ }
+ return rows;
+}
+const ranges=[...document.querySelectorAll('input[type=range]')];
+let message;
+function render(){
+ const [n,i,g,c,f,r]=ranges.map(el=>+el.value);
+ ranges.forEach(el=>el.previousElementSibling.textContent=el.value+(el.id==='term'?' г.':'%'));
+ const raw=['price','rent'].map(id=>$(id).value.replace(/\s/g,''));
+ const [p,m]=raw.map(Number);
+ const invalid=!p||raw.some(v=>!/^\d{1,12}$/.test(v));
+ $('warn').hidden=!invalid;$('results').hidden=invalid;$('manual').hidden=true;$('copy').textContent='Скопировать сравнение';
+ if(invalid)return;
+ const rows=compare(p,m,n,i/100,g/100,c/100,f/100,r/100,$('cap').checked,$('invest').checked);
+ const a=rows.at(-1),delta=Math.round(a.real)-Math.round(a.bank);
+ for(const k of Object.keys(a))if(k!=='y')$(k).textContent=money(a[k]);
+ $('period').textContent='Итог за '+n+' '+(n===1?'год':n<5?'года':'лет');
+ $('winner').textContent=delta?(delta>0?'Недвижимость':'Депозит')+' приносит больше на '+money(Math.abs(delta)):'Результаты равны';
+ $('hint').textContent=a.equal?'До удержания комиссии '+f+'%':'Одной аренды с процентами достаточно, чтобы покрыть итог вклада.';
+ let minimum=Math.floor(100*((a.equal/p)**(1/n)-1))+1;
+ if(p*(1+minimum/100)**n*(1-f)+a.income+a.extra<=a.bank)minimum++;
+ $('threshold').textContent=minimum<=0?'При неизменной цене недвижимость уже выгоднее.':'Чтобы обойти вклад, нужен рост цены минимум на '+minimum+'% в год при шаге 1%.';
+ const max=Math.max(...rows.map(x=>Math.max(x.real,x.bank)));
+ $('bars').innerHTML=rows.map(x=>'<span><i style="height:'+100*x.real/max+'%"></i><i style="height:'+100*x.bank/max+'%"></i></span>').join('');
+ $('years').innerHTML=rows.map(x=>'<span>'+x.y+'</span>').join('');
+ $('table').innerHTML=rows.map(x=>'<tr><td>'+x.y+'</td><td>'+Math.round(x.real).toLocaleString("ru-RU")+'</td><td>'+Math.round(x.bank).toLocaleString("ru-RU")+'</td></tr>').join('');
+ message=['PROproperty • '+$('period').textContent,'Старт '+money(p)+', аренда '+money(m)+'/мес.','Индексация '+i+'%, изменение цены '+g+'%, расходы '+c+'%, комиссия '+f+'%','Вклад '+r+'%, капитализация '+($('cap').checked?'ежегодная':'нет')+', реинвестирование аренды '+($('invest').checked?'да':'нет'),'Недвижимость '+money(a.real),'Депозит '+money(a.bank),$('winner').textContent,'Минимальная цена продажи для достижения результата вклада '+money(a.equal),$('threshold').textContent,'Без налогов, простоя и инфляции.','https://t.me/PROpropertyToolsBot?startapp=deposit'].join('\n');
+}
+document.querySelectorAll('input').forEach(el=>el.oninput=render);
+for(const id of ['price','rent'])$(id).onblur=()=>{let v=$(id).value.replace(/\s/g,'');if(/^\d{1,12}$/.test(v))$(id).value=Number(v).toLocaleString('ru-RU')};
+$('reset').onclick=()=>{document.querySelectorAll('input').forEach(el=>{if(el.type==='checkbox')el.checked=el.defaultChecked;else el.value=el.defaultValue});render()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(message);$('copy').textContent='Скопировано ✓'}catch{const b=$('manual');b.value=message;b.hidden=false;b.select()}};
+render();
+</script></html>
