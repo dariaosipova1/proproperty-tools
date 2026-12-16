@@ -76,7 +76,7 @@ function render(){
  $('winner').textContent=delta?(delta>0?'Недвижимость':'Депозит')+' приносит больше на '+money(Math.abs(delta)):'Результаты равны';
  $('hint').textContent=a.equal?'До удержания комиссии '+f+'%':'Одной аренды с процентами достаточно, чтобы покрыть итог вклада.';
  let minimum=Math.floor(100*((a.equal/p)**(1/n)-1))+1;
- if(p*(1+minimum/100)**n*(1-f)+a.income+a.extra<=a.bank)minimum++;
+ if(p*(1+minimum/100)**n*(1-f/100)+a.income+a.extra<=a.bank)minimum++;
  $('threshold').textContent=minimum<=0?'При неизменной цене недвижимость уже выгоднее.':'Чтобы обойти вклад, нужен рост цены минимум на '+minimum+'% в год при шаге 1%.';
  const max=Math.max(...rows.map(x=>Math.max(x.real,x.bank)));
  $('bars').innerHTML=rows.map(x=>'<span><i style="height:'+100*x.real/max+'%"></i><i style="height:'+100*x.bank/max+'%"></i></span>').join('');
